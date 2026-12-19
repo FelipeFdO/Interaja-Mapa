@@ -1598,10 +1598,15 @@
     canvas.addEventListener('touchend', e => {
       if (isDragging && !dragMoved && e.changedTouches.length === 1) {
         const rect = canvas.getBoundingClientRect();
+        // Evita que o navegador dispare também um "click" de mouse simulado (toque contado duas vezes)
+        if (e.cancelable) e.preventDefault();
         handleClick(e.changedTouches[0].clientX - rect.left, e.changedTouches[0].clientY - rect.top);
       }
       isDragging = false;
-    });
+      lastTouchDist = 0;
+    }, { passive: false });
+
+    canvas.addEventListener('touchcancel', () => { isDragging = false; lastTouchDist = 0; });
 
     // Built-in standard UI bindings (zoom buttons, theme, parallels, south-up, compass, ruler)
     const btnZoomIn = document.getElementById('btnZoomIn');
@@ -1973,8 +1978,67 @@
       }
     }
 
+    // ==================== CELULAR: cabeçalho recolhível, legenda e painel sob demanda ====================
+    (function setupMobileUi() {
+      const topbar = document.querySelector('header.topbar');
+      if (topbar && !document.getElementById('btnTopbarToggle')) {
+        const t = document.createElement('button');
+        t.id = 'btnTopbarToggle';
+        t.type = 'button';
+        t.className = 'topbar-toggle';
+        t.setAttribute('aria-expanded', 'false');
+        t.textContent = '☰ Menu';
+        t.addEventListener('click', () => {
+          const open = topbar.classList.toggle('open');
+          t.setAttribute('aria-expanded', String(open));
+          t.textContent = open ? '✕ Fechar' : '☰ Menu';
+          setTimeout(requestRender, 60);
+        });
+        topbar.insertBefore(t, topbar.querySelector('.module-nav'));
+      }
+
+      if (!mapStage.querySelector('.mobile-fabs')) {
+        const fabs = document.createElement('div');
+        fabs.className = 'mobile-fabs';
+
+        const btnLegend = document.createElement('button');
+        btnLegend.type = 'button';
+        btnLegend.className = 'mobile-fab';
+        btnLegend.textContent = '🗺️ Legenda';
+        btnLegend.addEventListener('click', () => {
+          const on = mapStage.classList.toggle('legend-open');
+          btnLegend.classList.toggle('on', on);
+        });
+
+        const btnPanel = document.createElement('button');
+        btnPanel.type = 'button';
+        btnPanel.className = 'mobile-fab';
+        const syncPanelLabel = () => {
+          const collapsed = appEl.classList.contains('sidebar-collapsed');
+          btnPanel.textContent = collapsed ? '⚙️ Mostrar painel' : '⤢ Mapa maior';
+          btnPanel.classList.toggle('on', collapsed);
+        };
+        btnPanel.addEventListener('click', () => {
+          appEl.classList.toggle('sidebar-collapsed');
+          syncPanelLabel();
+          setTimeout(requestRender, 60);
+        });
+        syncPanelLabel();
+
+        fabs.appendChild(btnLegend);
+        fabs.appendChild(btnPanel);
+        mapStage.appendChild(fabs);
+      }
+
+      window.addEventListener('orientationchange', () => setTimeout(requestRender, 250));
+    })();
+
     const btnLiveRoom = document.getElementById('btnLiveRoom');
-    if (btnLiveRoom) btnLiveRoom.addEventListener('click', showLiveRoomModal);
+    if (btnLiveRoom) btnLiveRoom.addEventListener('click', () => {
+      const tb = document.querySelector('header.topbar.open');
+      if (tb) { tb.classList.remove('open'); const tg = document.getElementById('btnTopbarToggle'); if (tg) tg.textContent = '☰ Menu'; }
+      showLiveRoomModal();
+    });
 
     // Auto-open student join prompt if URL contains ?sala=GEO-XXXX
     const urlSala = new URLSearchParams(window.location.search).get('sala');
