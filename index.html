@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoAula — Plataforma Interativa de Geografia</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="theme-light home-shell">
+    <header class="topbar">
+      <a href="index.html" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>GeoAula</h1>
+          <span class="brand-sub">Plataforma Interativa de Geografia</span>
+        </div>
+      </a>
+
+      <nav class="module-nav" aria-label="Módulos">
+        <a href="index.html" class="nav-link active">🏠 Menu Inicial</a>
+        <a href="mundo.html" class="nav-link"><span class="tab-dot world-dot"></span>Atlas Mundial & Países</a>
+        <a href="brasil.html" class="nav-link"><span class="tab-dot brasil-dot"></span>Brasil & IBGE</a>
+        <a href="quiz.html" class="nav-link"><span class="tab-dot quiz-dot"></span>Central de Quizzes</a>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btnHomeTheme" class="icon-btn" title="Alternar tema Claro (Atlas) / Escuro (Projetor)">
+          <span id="homeThemeLabel">🌙 Projetor</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="home-container">
+      <section class="home-hero">
+        <span class="hero-badge">📚 Ferramenta Didática 100% Interativa e Offline</span>
+        <h2>Escolha o ambiente da aula de Geografia</h2>
+        <p>Explore o mundo sob diferentes perspectivas cartográficas, cruze indicadores socioeconômicos e ambientais oficiais do IBGE no Brasil ou desafie a turma nos quizzes geográficos.</p>
+      </section>
+
+      <section class="hub-grid">
+        <!-- CARD 1: ATLAS MUNDIAL & PAÍSES -->
+        <article class="hub-card">
+          <div>
+            <div class="hub-card-icon hub-icon-world">🌍</div>
+            <h3>Atlas Mundial & Países</h3>
+            <p>Cartografia crítica, geopolítica global, dossiês completos de 16 países com suas províncias/estados e lousa de Mapa Mudo.</p>
+            <ul class="hub-features">
+              <li><span>✔️</span><span><strong>Visões de Mundo:</strong> Europa (0°), Brasil (55°O), Japão (140°L), Sul no Topo e <strong>Globo 3D</strong></span></li>
+              <li><span>✔️</span><span><strong>Blocos + Linha do Tempo (1949–2025):</strong> OTAN (Ucrânia), Mercosul (Venezuela suspensa), UE e BRICS+</span></li>
+              <li><span>✔️</span><span><strong>Placas Tectônicas &amp; Geopolítica:</strong> Círculo de Fogo, estreitos estratégicos e conflitos atuais</span></li>
+              <li><span>✔️</span><span><strong>15 Países Estrangeiros + 📡 Sala Ao Vivo:</strong> fichas, capitais locais e cliques dos alunos na tela</span></li>
+            </ul>
+          </div>
+          <div class="hub-card-footer">
+            <a href="mundo.html" class="hub-cta cta-world">Abrir Atlas Mundial ➔</a>
+            <div class="hub-quick-links">
+              <a href="mundo.html?globe=1">🌍 Globo 3D</a>
+              <a href="mundo.html?center=-55&south=1">⇅ Mapa Invertido</a>
+              <a href="mundo.html?map=mapa_japao">🇯🇵 Japão</a>
+              <a href="mundo.html?map=mapa_eua">🇺🇸 EUA</a>
+              <a href="mundo.html?map=mapa_china">🇨🇳 China</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 2: BRASIL & IBGE -->
+        <article class="hub-card">
+          <div>
+            <div class="hub-card-icon hub-icon-brasil">🌿</div>
+            <h3>Brasil em Foco (IBGE)</h3>
+            <p>Laboratório geográfico brasileiro com superfície em gradiente suave, 17 indicadores oficiais do IBGE/MapBiomas e correlações.</p>
+            <ul class="hub-features">
+              <li><span>✔️</span><span><strong>Biomas, Climas &amp; Massas de Ar:</strong> gradientes naturais + setas de Verão/Inverno (mEc, mTa, mPa…)</span></li>
+              <li><span>✔️</span><span><strong>Rios, Hidrelétricas &amp; Terras Indígenas:</strong> Itaipu, Belo Monte, Aquíferos, 37 TIs e MATOPIBA</span></li>
+              <li><span>✔️</span><span><strong>17 Indicadores do IBGE:</strong> IDH, PIB per capita, Renda, Alfabetização (Censo 2022) e Saneamento</span></li>
+              <li><span>✔️</span><span><strong>Correlação (X × Y) &amp; Comparador (A × B):</strong> dispersão bivariada e duelo lado a lado entre estados</span></li>
+            </ul>
+          </div>
+          <div class="hub-card-footer">
+            <a href="brasil.html" class="hub-cta cta-brasil">Abrir Brasil & IBGE ➔</a>
+            <div class="hub-quick-links">
+              <a href="brasil.html?tab=biomes">🌿 Biomas & TIs</a>
+              <a href="brasil.html?tab=climates">☀️ Climas & Massas</a>
+              <a href="brasil.html?tab=cities">🏙️ 5.565 Cidades & Altitude</a>
+              <a href="brasil.html?tab=choropleth&ind=idhm">📊 IDH & Renda</a>
+              <a href="brasil.html?tab=compare">⚖️ Estado A × B</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 3: CENTRAL DE QUIZZES -->
+        <article class="hub-card">
+          <div>
+            <div class="hub-card-icon hub-icon-quiz">🎯</div>
+            <h3>Central de Quizzes</h3>
+            <p>Ambiente dedicado de desafios e jogos geográficos para engajar os alunos no projetor, laboratório ou celular.</p>
+            <ul class="hub-features">
+              <li><span>✔️</span><span><strong>19 Mapas Jogáveis:</strong> Mundo, Continentes, Brasil ou qualquer um dos 15 países com divisões</span></li>
+              <li><span>✔️</span><span><strong>3 Modos + Duelo de Equipes:</strong> Individual, <strong>2 Equipes (Azul × Vermelha)</strong> ou 3 Equipes</span></li>
+              <li><span>✔️</span><span><strong>📡 Sala Ao Vivo &amp; Exportar PNG:</strong> receba pins dos alunos pelo celular/PC com QR Code</span></li>
+              <li><span>✔️</span><span><strong>Dicas Inteligentes &amp; Recordes:</strong> sistema de pontuação, sequência (🔥) e recorde salvo</span></li>
+            </ul>
+          </div>
+          <div class="hub-card-footer">
+            <a href="quiz.html" class="hub-cta cta-quiz">Ir para os Quizzes ➔</a>
+            <div class="hub-quick-links">
+              <a href="quiz.html?map=mapa_brasil&type=capital">🏛️ Capitais do Brasil</a>
+              <a href="quiz.html?map=mapa_mundo&type=find">🌍 Países do Mundo</a>
+              <a href="quiz.html?map=mapa_europa&type=choice">🏰 Quiz Europa</a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="home-stats-bar">
+        <div class="stat-pill">
+          <strong>5.565 Cidades + 19 Mapas</strong>
+          <span>Sedes, altitude, meso e microrregiões</span>
+        </div>
+        <div class="stat-pill">
+          <strong>694 Territórios</strong>
+          <span>Nomes em PT, Língua Local e Inglês</span>
+        </div>
+        <div class="stat-pill">
+          <strong>17 Indicadores IBGE</strong>
+          <span>Censo 2022, Economia, Biomas e TIs</span>
+        </div>
+        <div class="stat-pill">
+          <strong>16 Dossiês de Países</strong>
+          <span>Clima, relevo, economia e capitais</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const app = document.getElementById('app');
+      const btn = document.getElementById('btnHomeTheme');
+      const lbl = document.getElementById('homeThemeLabel');
+      let theme = 'light';
+      try { theme = localStorage.getItem('geoaula_theme') || 'light'; } catch (e) {}
+      const apply = () => {
+        app.classList.toggle('theme-dark', theme === 'dark');
+        app.classList.toggle('theme-light', theme !== 'dark');
+        lbl.textContent = theme === 'dark' ? '☀️ Atlas Claro' : '🌙 Projetor';
+      };
+      apply();
+      btn.addEventListener('click', () => {
+        theme = theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('geoaula_theme', theme); } catch (e) {}
+        apply();
+      });
+    })();
+  </script>
+</body>
+</html>

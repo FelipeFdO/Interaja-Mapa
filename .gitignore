@@ -1,0 +1,21 @@
+# Arquivos brutos originais já processados e integrados ao app
+*.zip
+cidades_coordenadas_json/
+mapas/mapa_brasil_uf.json
+
+# Arquivos temporários de sistema operacional e editores
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.bak
+*.swp
+*.log
+
+# Configurações locais de IDE / ambientes opcionais
+.vscode/
+.idea/
+node_modules/
+__pycache__/
+.env

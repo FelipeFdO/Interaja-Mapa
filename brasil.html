@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoAula — Brasil em Foco (IBGE, Biomas & Territórios Indígenas)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="theme-light">
+    <header class="topbar">
+      <a href="index.html" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>GeoAula</h1>
+          <span class="brand-sub">Brasil em Foco • IBGE</span>
+        </div>
+      </a>
+
+      <nav class="module-nav" aria-label="Módulos">
+        <a href="index.html" class="nav-link">🏠 Menu</a>
+        <a href="mundo.html" class="nav-link"><span class="tab-dot world-dot"></span>Atlas Mundial & Países</a>
+        <a href="brasil.html" class="nav-link active"><span class="tab-dot brasil-dot"></span>Brasil & IBGE</a>
+        <a href="quiz.html" class="nav-link"><span class="tab-dot quiz-dot"></span>Central de Quizzes</a>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btnLiveRoom" class="icon-btn" title="Receber cliques dos alunos em tempo real na tela do professor">
+          <span>📡 Sala Ao Vivo</span>
+        </button>
+        <button id="btnExportPng" class="icon-btn" title="Baixar imagem PNG do mapa atual">
+          <span>📷 PNG</span>
+        </button>
+        <button id="btnSouthUp" class="icon-btn" title="Inverter orientação: Sul no Topo">
+          <span>⇅ Sul no Topo</span>
+        </button>
+        <button id="btnRuler" class="icon-btn" title="Medir distância real (km) entre pontos do Brasil">
+          <span>📏 Régua</span>
+        </button>
+        <button id="btnLines" class="icon-btn active" title="Mostrar/ocultar Linha do Equador e Trópico de Capricórnio">
+          <span>🌐 Equador / Trópico</span>
+        </button>
+        <button id="btnTheme" class="icon-btn" title="Alternar tema Claro / Projetor">
+          <span id="themeLabel">🌙 Projetor</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <main class="map-stage" id="mapStage">
+        <canvas id="mapCanvas"></canvas>
+
+        <div class="map-overlay-top-left">
+          <div id="viewBookmarks" class="bookmarks-bar"></div>
+        </div>
+
+        <button id="compassRose" class="compass-rose" title="Rosa dos Ventos — clique para inverter Norte/Sul">
+          <svg viewBox="0 0 80 80" width="66" height="66" class="compass-svg">
+            <circle cx="40" cy="40" r="35" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.5" opacity="0.92"></circle>
+            <circle cx="40" cy="40" r="22" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 2"></circle>
+            <polygon points="40,14 45,40 35,40" fill="#dc2626"></polygon>
+            <polygon points="40,66 45,40 35,40" fill="#64748b"></polygon>
+            <polygon points="66,40 40,44 40,36" fill="#94a3b8"></polygon>
+            <polygon points="14,40 40,44 40,36" fill="#cbd5e1"></polygon>
+            <circle cx="40" cy="40" r="3.2" fill="var(--text-main)"></circle>
+          </svg>
+          <span class="compass-lbl lbl-n">N</span>
+          <span class="compass-lbl lbl-s">S</span>
+          <span class="compass-lbl lbl-e">L</span>
+          <span class="compass-lbl lbl-w">O</span>
+        </button>
+
+        <div id="rulerBanner" class="ruler-banner hidden">
+          <div class="ruler-box">
+            <div class="ruler-header">
+              <strong>📏 Régua Geodésica no Brasil</strong>
+              <div class="ruler-actions">
+                <button id="btnClearRuler" class="small-btn">Limpar</button>
+                <button id="btnCloseRuler" class="small-btn">✕ Fechar</button>
+              </div>
+            </div>
+            <div id="rulerContent" class="ruler-content"></div>
+          </div>
+        </div>
+
+        <div id="mapLegend" class="map-legend"></div>
+
+        <div class="zoom-controls">
+          <button id="btnZoomIn" class="zoom-btn" title="Aproximar (+)">+</button>
+          <button id="btnZoomOut" class="zoom-btn" title="Afastar (−)">−</button>
+          <button id="btnZoomReset" class="zoom-btn" title="Enquadrar Brasil inteiro">⟲</button>
+        </div>
+
+        <div id="mapTooltip" class="map-tooltip hidden"></div>
+
+        <div class="coord-bar">
+          <span id="mapTitleStatus">Brasil (26 estados + DF)</span>
+          <span class="coord-sep">•</span>
+          <span id="coordReadout">Passe o mouse sobre o mapa para ver coordenadas e zona térmica</span>
+        </div>
+
+        <div id="loadingOverlay" class="loading-overlay hidden">
+          <div class="spinner"></div>
+          <span>Carregando dados do Brasil...</span>
+        </div>
+      </main>
+
+      <aside class="sidebar wide-sidebar" id="sidebar">
+        <!-- 7 FOCUSED SUB-TABS FOR BRAZIL -->
+        <div class="segmented" id="ibgeSubTabs" style="flex-wrap:wrap;">
+          <button class="seg-btn active" data-sub="biomes">🌿 Biomas</button>
+          <button class="seg-btn" data-sub="climates">☀️ Climas</button>
+          <button class="seg-btn" data-sub="cities">🏙️ Cidades</button>
+          <button class="seg-btn" data-sub="choropleth">📊 IBGE</button>
+          <button class="seg-btn" data-sub="correlation">📈 Correlação</button>
+          <button class="seg-btn" data-sub="compare">⚖️ A × B</button>
+          <button class="seg-btn" data-sub="regions">🗺️ Mudo</button>
+        </div>
+
+        <!-- OVERLAY TOGGLES -->
+        <div class="ibge-toggles-row" id="ibgeTogglesBar">
+          <label class="mini-check" title="Alternar entre superfície contínua em gradiente suave e cores chapadas por estado">
+            <input type="checkbox" id="chkGradientMap" checked />
+            <span>🌈 Gradiente</span>
+          </label>
+          <label class="mini-check ti-toggle" title="Exibir Terras Indígenas demarcadas (FUNAI / ISA)">
+            <input type="checkbox" id="chkTerrasIndigenas" checked />
+            <span>🏹 TIs</span>
+          </label>
+          <label class="mini-check" title="Exibir principais rios brasileiros (traçado sinuoso), hidrelétricas e aquíferos">
+            <input type="checkbox" id="chkRivers" />
+            <span>💧 Rios/UHEs</span>
+          </label>
+          <label class="mini-check" title="Exibir todas as 5.565 cidades brasileiras (Rede Urbana ou Altitude)">
+            <input type="checkbox" id="chkCities" />
+            <span>🏙️ Cidades</span>
+          </label>
+          <label class="mini-check" title="Exibir o nome das 27 capitais em qualquer camada (com linhas de chamada nos estados menores)">
+            <input type="checkbox" id="chkCapitalsOnMap" />
+            <span>🏛️ Capitais</span>
+          </label>
+          <label class="mini-check">
+            <input type="checkbox" id="chkShowValuesOnMap" checked />
+            <span>Valores</span>
+          </label>
+          <label class="mini-check matopiba-toggle" title="Contornar Maranhão, Tocantins, Piauí e Bahia">
+            <input type="checkbox" id="chkMatopiba" />
+            <span>🌾 MATOPIBA</span>
+          </label>
+        </div>
+
+        <!-- SUBVIEW 1.5: CLIMAS & MASSAS DE AR -->
+        <div id="ibgeViewClimates" class="ibge-subview hidden">
+          <div class="panel-block">
+            <span class="block-label">Dinâmica das Massas de Ar</span>
+            <div class="segmented" id="airMassSegmented">
+              <button class="seg-btn active" data-season="verao">☀️ Verão (Rios Voadores)</button>
+              <button class="seg-btn" data-season="inverno">❄️ Inverno (Frentes / Friagem)</button>
+              <button class="seg-btn" data-season="none">Ocultar Setas</button>
+            </div>
+          </div>
+          <div id="airMassInfoBox" class="geo-block-info"></div>
+          <div class="panel-block">
+            <span class="block-label">6 Climas do Brasil (clique p/ ver detalhes)</span>
+            <div id="climateChips" class="chips-grid"></div>
+          </div>
+          <div id="climateDetailBox" class="geo-block-info"></div>
+        </div>
+
+        <!-- SUBVIEW 1.8: 5.565 CIDADES & ALTITUDE (RELEVO) -->
+        <div id="ibgeViewCities" class="ibge-subview hidden">
+          <div class="panel-block">
+            <label class="block-label" for="citySearchInput">Buscar qualquer um dos 5.565 municípios (IBGE)</label>
+            <div class="search-box">
+              <input type="text" id="citySearchInput" placeholder="Ex.: Campinas, Campos do Jordão, Ouro Preto, Piatã..." autocomplete="off" />
+              <button id="btnClearCitySearch" class="clear-search hidden">×</button>
+            </div>
+            <div id="citySearchResults" class="search-results hidden"></div>
+          </div>
+
+          <div class="panel-block">
+            <span class="block-label">Colorir as 5.565 cidades por</span>
+            <div class="segmented" id="cityColorModeSeg">
+              <button class="seg-btn active" data-cmode="altitude">⛰️ Altitude / Relevo</button>
+              <button class="seg-btn" data-cmode="urban">🏙️ Rede Urbana</button>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <label class="block-label" for="cityUfFilter">Filtrar municípios por Estado (UF)</label>
+            <select id="cityUfFilter" class="full-select compact-select">
+              <option value="ALL">Brasil Inteiro — Todos os 5.565 municípios</option>
+            </select>
+          </div>
+
+          <div class="panel-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="block-label" id="cityRankTitle">⛰️ Cidades Mais Altas do Brasil</span>
+              <div style="display:flex;gap:4px;">
+                <button class="small-btn active" id="btnRankHighCities" style="font-size:0.7rem;padding:2px 7px;">Mais Altas</button>
+                <button class="small-btn" id="btnRankCapAlt" style="font-size:0.7rem;padding:2px 7px;">Capitais</button>
+              </div>
+            </div>
+            <div id="cityRankingList" class="ranking-list" style="max-height:175px;"></div>
+          </div>
+        </div>
+
+        <!-- SUBVIEW 1: BIOMAS -->
+        <div id="ibgeViewBiomes" class="ibge-subview">
+          <div class="panel-block">
+            <span class="block-label">Filtrar Bioma Continental (IBGE)</span>
+            <div id="biomeChips" class="chips-grid"></div>
+          </div>
+          <div id="biomeInfoBox" class="geo-block-info"></div>
+        </div>
+
+        <!-- SUBVIEW 2: 17 INDICADORES IBGE / MAPBIOMAS -->
+        <div id="ibgeViewChoropleth" class="ibge-subview hidden">
+          <div class="panel-block">
+            <label class="block-label" for="ibgeIndicatorSelect">Escolher Indicador Oficial (17 opções)</label>
+            <select id="ibgeIndicatorSelect" class="full-select"></select>
+            <div id="ibgeIndicatorDesc" class="geo-block-info"></div>
+          </div>
+          <div class="panel-block">
+            <span class="block-label">Ranking das 27 UFs (clique p/ focar)</span>
+            <div id="ibgeRankingList" class="ranking-list"></div>
+          </div>
+        </div>
+
+        <!-- SUBVIEW 3: CORRELATION X vs Y -->
+        <div id="ibgeViewCorrelation" class="ibge-subview hidden">
+          <div class="panel-block">
+            <span class="block-label">Cruzamentos Prontos p/ Aula (1 clique)</span>
+            <div id="corrPresets" class="corr-presets"></div>
+          </div>
+
+          <div class="corr-axes-grid">
+            <div>
+              <label class="block-label" for="corrSelectX">Eixo X (Horizontal)</label>
+              <select id="corrSelectX" class="full-select compact-select"></select>
+            </div>
+            <div>
+              <label class="block-label" for="corrSelectY">Eixo Y (Vertical)</label>
+              <select id="corrSelectY" class="full-select compact-select"></select>
+            </div>
+          </div>
+
+          <div class="scatter-card">
+            <div class="scatter-header">
+              <span id="corrBadge" class="corr-badge">r = 0,00</span>
+              <span id="corrStrengthText" class="corr-strength">Correlação</span>
+            </div>
+            <canvas id="scatterCanvas" width="350" height="225"></canvas>
+            <div class="scatter-caption">Cada ponto é uma UF • Mapa em gradiente bivariado 2D</div>
+          </div>
+
+          <div id="corrInsightBox" class="geo-block-info"></div>
+        </div>
+
+        <!-- SUBVIEW 5: COMPARADOR ESTADO A x ESTADO B -->
+        <div id="ibgeViewCompare" class="ibge-subview hidden">
+          <div class="corr-axes-grid">
+            <div>
+              <label class="block-label" for="cmpSelectA" style="color:#2563eb;">🔵 Estado A</label>
+              <select id="cmpSelectA" class="full-select compact-select"></select>
+            </div>
+            <div>
+              <label class="block-label" for="cmpSelectB" style="color:#ea580c;">🟠 Estado B</label>
+              <select id="cmpSelectB" class="full-select compact-select"></select>
+            </div>
+          </div>
+          <div id="cmpMirrorList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <!-- SUBVIEW 4: MACRO-REGIÕES IBGE & MAPA MUDO DO BRASIL -->
+        <div id="ibgeViewRegions" class="ibge-subview hidden">
+          <div class="panel-block highlight-box">
+            <h3>🗺️ Macro-Regiões do IBGE & Mapa Mudo</h3>
+            <p class="helper-text">Explore a divisão regional oficial do Brasil (Norte, Nordeste, Centro-Oeste, Sudeste e Sul) ou esconda os nomes para trabalhar Estados e Capitais com a turma.</p>
+          </div>
+          <div class="panel-block">
+            <span class="block-label">Rótulos dos Estados</span>
+            <div class="segmented" id="brLabelModeSeg">
+              <button class="seg-btn active" data-lbl="name">Estados</button>
+              <button class="seg-btn" data-lbl="capital">Capitais</button>
+              <button class="seg-btn" data-lbl="uf">Siglas UF</button>
+              <button class="seg-btn" data-lbl="reveal">Mudo (Clicar)</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btnBrHideAll" class="secondary-btn">Ocultar Revelados</button>
+            <a href="quiz.html?map=mapa_brasil&type=capital" class="secondary-btn" style="text-decoration:none;text-align:center;">🎯 Quiz de Capitais</a>
+          </div>
+        </div>
+
+        <!-- SELECTED UF / TERRA INDÍGENA PROFILE CARD -->
+        <div class="panel-block feature-card" id="ibgeStateCard">
+          <div class="empty-feature" id="ibgeEmptyState">
+            <p>👆 Clique em qualquer <strong>Estado</strong> ou <strong>Terra Indígena</strong> no mapa (ou num ponto do gráfico/ranking) para abrir sua radiografia completa do IBGE.</p>
+          </div>
+          <div id="ibgeStateDetails" class="hidden"></div>
+        </div>
+
+        <div class="source-footnote">
+          Fontes: <strong>IBGE</strong> (Censo 2022, Contas Regionais, PNAD, Tábuas de Mortalidade e Biomas), <strong>Atlas Brasil/PNUD</strong> (IDH), <strong>FUNAI/ISA</strong> (Terras Indígenas) & <strong>MapBiomas</strong> (RAD 2024 e Col. 9).
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="dados_paises.js"></script>
+  <script src="dados_ibge_biomas.js"></script>
+  <script src="dados_brasil_fisico.js"></script>
+  <script src="dados_cidades_brasil.js"></script>
+  <script src="core_mapa.js"></script>
+  <script src="brasil.js"></script>
+</body>
+</html>

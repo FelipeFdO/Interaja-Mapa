@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoAula — Atlas Mundial, Geopolítica & Países</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="theme-light">
+    <header class="topbar">
+      <a href="index.html" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>GeoAula</h1>
+          <span class="brand-sub">Atlas Mundial & Países</span>
+        </div>
+      </a>
+
+      <nav class="module-nav" aria-label="Módulos">
+        <a href="index.html" class="nav-link">🏠 Menu</a>
+        <a href="mundo.html" class="nav-link active"><span class="tab-dot world-dot"></span>Atlas Mundial & Países</a>
+        <a href="brasil.html" class="nav-link"><span class="tab-dot brasil-dot"></span>Brasil & IBGE</a>
+        <a href="quiz.html" class="nav-link"><span class="tab-dot quiz-dot"></span>Central de Quizzes</a>
+      </nav>
+
+      <div class="map-selector-wrap">
+        <label for="mapSelect" class="sr-only">Selecionar Mapa</label>
+        <select id="mapSelect" class="map-select" title="Escolher mapa"></select>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnLiveRoom" class="icon-btn" title="Receber cliques dos alunos em tempo real na tela do professor">
+          <span>📡 Sala Ao Vivo</span>
+        </button>
+        <button id="btnExportPng" class="icon-btn" title="Baixar imagem PNG do mapa atual">
+          <span>📷 PNG</span>
+        </button>
+        <button id="btnGlobe" class="icon-btn" title="Alternar entre Mapa Plano e Globo 3D">
+          <span id="globeLabel">🌍 Globo 3D</span>
+        </button>
+        <button id="btnSouthUp" class="icon-btn" title="Inverter orientação: Sul no Topo">
+          <span>⇅ Sul no Topo</span>
+        </button>
+        <button id="btnRuler" class="icon-btn" title="Medir distância real (km) e diferença de fuso horário">
+          <span>📏 Régua</span>
+        </button>
+        <button id="btnLines" class="icon-btn active" title="Mostrar/ocultar Equador, Trópicos e Greenwich">
+          <span>🌐 Paralelos</span>
+        </button>
+        <button id="btnTheme" class="icon-btn" title="Alternar tema Claro / Projetor">
+          <span id="themeLabel">🌙 Projetor</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <main class="map-stage" id="mapStage">
+        <canvas id="mapCanvas"></canvas>
+
+        <div class="map-overlay-top-left">
+          <button id="btnBackMap" class="pill-btn back-pill hidden">⬅ Voltar ao Mapa-Múndi</button>
+          <div id="viewBookmarks" class="bookmarks-bar"></div>
+        </div>
+
+        <button id="compassRose" class="compass-rose" title="Rosa dos Ventos — clique para inverter Norte/Sul">
+          <svg viewBox="0 0 80 80" width="66" height="66" class="compass-svg">
+            <circle cx="40" cy="40" r="35" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.5" opacity="0.92"></circle>
+            <circle cx="40" cy="40" r="22" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 2"></circle>
+            <polygon points="40,14 45,40 35,40" fill="#dc2626"></polygon>
+            <polygon points="40,66 45,40 35,40" fill="#64748b"></polygon>
+            <polygon points="66,40 40,44 40,36" fill="#94a3b8"></polygon>
+            <polygon points="14,40 40,44 40,36" fill="#cbd5e1"></polygon>
+            <circle cx="40" cy="40" r="3.2" fill="var(--text-main)"></circle>
+          </svg>
+          <span class="compass-lbl lbl-n">N</span>
+          <span class="compass-lbl lbl-s">S</span>
+          <span class="compass-lbl lbl-e">L</span>
+          <span class="compass-lbl lbl-w">O</span>
+        </button>
+
+        <div id="rulerBanner" class="ruler-banner hidden">
+          <div class="ruler-box">
+            <div class="ruler-header">
+              <strong>📏 Régua Geodésica & Fusos Horários</strong>
+              <div class="ruler-actions">
+                <button id="btnClearRuler" class="small-btn">Limpar</button>
+                <button id="btnCloseRuler" class="small-btn">✕ Fechar</button>
+              </div>
+            </div>
+            <div id="rulerContent" class="ruler-content"></div>
+          </div>
+        </div>
+
+        <div id="mapLegend" class="map-legend hidden"></div>
+
+        <div class="zoom-controls">
+          <button id="btnZoomIn" class="zoom-btn" title="Aproximar (+)">+</button>
+          <button id="btnZoomOut" class="zoom-btn" title="Afastar (−)">−</button>
+          <button id="btnZoomReset" class="zoom-btn" title="Enquadrar mapa inteiro">⟲</button>
+        </div>
+
+        <div id="mapTooltip" class="map-tooltip hidden"></div>
+
+        <div class="coord-bar">
+          <span id="mapTitleStatus">Mapa-Múndi</span>
+          <span class="coord-sep">•</span>
+          <span id="coordReadout">Passe o mouse sobre o mapa para ver coordenadas e fuso solar</span>
+        </div>
+
+        <div id="loadingOverlay" class="loading-overlay hidden">
+          <div class="spinner"></div>
+          <span>Carregando mapa...</span>
+        </div>
+      </main>
+
+      <aside class="sidebar" id="sidebar">
+        <!-- SUB-MODE SWITCHER: EXPLORAR vs MODO AULA -->
+        <div class="segmented" id="worldSubMode">
+          <button class="seg-btn active" data-submode="explore">🗺️ Explorar Atlas & Países</button>
+          <button class="seg-btn" data-submode="classroom">🎓 Lousa / Mapa Mudo</button>
+        </div>
+
+        <!-- EXPLORE SECTION -->
+        <section id="panelExplore" class="side-panel">
+          <div class="panel-block">
+            <label class="block-label" for="searchInput">Buscar país, província ou capital</label>
+            <div class="search-box">
+              <input type="text" id="searchInput" placeholder="Ex.: Japão, Baviera, Munique, Suomi..." autocomplete="off" />
+              <button id="btnClearSearch" class="clear-search hidden">×</button>
+            </div>
+            <div id="searchResults" class="search-results hidden"></div>
+          </div>
+
+          <!-- WORLD PERSPECTIVE (Visible on World Map) -->
+          <div class="panel-block world-view-card" id="worldViewBlock">
+            <span class="block-label">Visão de Mundo & Cartografia Crítica</span>
+            <div class="segmented" id="worldCenterSegmented">
+              <button class="seg-btn active" data-center="0">Europa (0°)</button>
+              <button class="seg-btn" data-center="-55">Brasil (55°O)</button>
+              <button class="seg-btn" data-center="140">Japão (140°L)</button>
+            </div>
+            <div class="segmented" style="margin-top: 4px;">
+              <button class="seg-btn active" id="segProjFlat">🗺️ Mapa Plano</button>
+              <button class="seg-btn" id="segProjGlobe">🌍 Globo 3D</button>
+              <button class="seg-btn" id="segSouthUp">⇅ Sul no Topo</button>
+            </div>
+          </div>
+
+          <!-- GEOPOLITICAL BLOCKS + HISTORICAL TIMELINE -->
+          <div class="panel-block" id="geopoliticsBlock">
+            <label class="block-label" for="geoBlockSelect">Blocos Econômicos e Geopolíticos</label>
+            <select id="geoBlockSelect" class="full-select">
+              <option value="none">— Nenhum bloco destacado —</option>
+              <option value="mercosul">Mercosul (Plenos, Associados e Suspensa)</option>
+              <option value="brics">BRICS+ (Originais, Expansão e Parceiros)</option>
+              <option value="ue">União Europeia (27 + Candidatos + Brexit)</option>
+              <option value="g7">G7 (7 economias + ex-G8)</option>
+              <option value="g20">G20 (Maiores economias globais)</option>
+              <option value="otan">OTAN (32 Membros + Ucrânia/Aspirantes)</option>
+              <option value="cplp">CPLP (Países de Língua Portuguesa)</option>
+            </select>
+            <div id="geoTimelineBox" class="timeline-card hidden">
+              <div class="timeline-top">
+                <strong>⏳ Linha do Tempo Histórica</strong>
+                <span id="timelineYearBadge" class="timeline-year-badge">2024</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button id="btnPlayTimeline" class="small-btn">▶ Evolução</button>
+                <input type="range" id="timelineSlider" class="timeline-slider" min="1949" max="2024" value="2024" />
+              </div>
+              <div id="timelineMilestoneText" class="helper-text" style="font-size:0.75rem;"></div>
+            </div>
+            <div id="geoBlockInfo" class="geo-block-info hidden"></div>
+          </div>
+
+          <!-- PHYSICAL & GEOPOLITICAL OVERLAYS -->
+          <div class="panel-block" id="globalLayersBlock">
+            <span class="block-label">Camadas Físicas e Geopolíticas</span>
+            <div class="ibge-toggles-row">
+              <label class="mini-check" title="Exibir limites das placas tectônicas, dorsais e Círculo de Fogo do Pacífico">
+                <input type="checkbox" id="chkTectonic" />
+                <span>🌋 Placas Tectônicas</span>
+              </label>
+              <label class="mini-check" title="Exibir gargalos marítimos estratégicos (Suez, Ormuz, Panamá...) e conflitos atuais">
+                <input type="checkbox" id="chkHotspots" />
+                <span>⚓ Conflitos & Estreitos</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <span class="block-label">Idioma / tipo dos rótulos no mapa</span>
+            <div class="segmented" id="langSegmented">
+              <button class="seg-btn active" data-lang="pt">PT</button>
+              <button class="seg-btn" data-lang="local">Local</button>
+              <button class="seg-btn" data-lang="en">Inglês</button>
+              <button class="seg-btn" data-lang="capital" title="Exibir capitais dos estados/províncias ou países">Capitais</button>
+              <button class="seg-btn" data-lang="code">Siglas</button>
+              <button class="seg-btn" data-lang="none">Ocultar</button>
+            </div>
+          </div>
+
+          <div class="panel-block" id="colorSchemeBlock">
+            <span class="block-label">Coloração do Atlas</span>
+            <div class="segmented" id="colorSegmented">
+              <button class="seg-btn active" data-scheme="continent">Continentes</button>
+              <button class="seg-btn" data-scheme="drilldown">Mapas Internos</button>
+              <button class="seg-btn" data-scheme="political">Político</button>
+            </div>
+          </div>
+
+          <!-- COUNTRY DOSSIER (Active when a detailed country is open or selected!) -->
+          <div id="countryDossierBox" class="dossier-card hidden"></div>
+
+          <!-- SELECTED TERRITORY CARD -->
+          <div class="panel-block feature-card" id="featureCard">
+            <div class="empty-feature" id="emptyFeatureMsg">
+              <div class="empty-icon">🧭</div>
+              <h3>Selecione um território</h3>
+              <p>Clique em qualquer país ou província para ver seus idiomas, capital e coordenadas. Países com <strong>★</strong> possuem mapa interno e dossiê completo!</p>
+            </div>
+            <div id="featureDetails" class="hidden"></div>
+          </div>
+
+          <!-- 16 DETAILED COUNTRIES CHIPS -->
+          <div class="panel-block">
+            <span class="block-label">16 Países com Províncias e Dossiê (★)</span>
+            <div id="countryChips" class="chips-grid"></div>
+          </div>
+        </section>
+
+        <!-- CLASSROOM / MAPA MUDO SECTION -->
+        <section id="panelClassroom" class="side-panel hidden">
+          <div class="panel-block highlight-box">
+            <h3>🎓 Lousa do Professor</h3>
+            <p class="helper-text">Projete qualquer mapa sem nomes para perguntar à turma, revele territórios ao clicar ou pinte grupos temáticos ao vivo.</p>
+          </div>
+
+          <div class="panel-block">
+            <span class="block-label">Comportamento dos Nomes</span>
+            <div class="radio-cards" id="muteModeCards">
+              <label class="radio-card active">
+                <input type="radio" name="muteMode" value="click_reveal" checked />
+                <div><strong>Revelar ao Clicar</strong><span>Mapa mudo; clicar num local revela seu nome.</span></div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="muteMode" value="all_hidden" />
+                <div><strong>100% Mapa Mudo</strong><span>Nenhum nome exibido no mapa.</span></div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="muteMode" value="all_visible" />
+                <div><strong>Mostrar Todos os Nomes</strong><span>Exibe os rótulos normalmente para revisão.</span></div>
+              </label>
+            </div>
+            <div class="btn-row" style="margin-top: 6px;">
+              <button id="btnHideRevealed" class="secondary-btn">Ocultar Revelados</button>
+              <button id="btnRevealAll" class="secondary-btn">Revelar Todos</button>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <span class="block-label">Marcador Temático (Pintar ao Clicar)</span>
+            <div id="paintPalette" class="paint-palette"></div>
+            <div class="btn-row" style="margin-top: 8px;">
+              <button id="btnClearPaint" class="secondary-btn danger-hover">🧹 Limpar Pintura</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script src="dados_paises.js"></script>
+  <script src="dados_mundo_extras.js"></script>
+  <script src="core_mapa.js"></script>
+  <script src="mundo.js"></script>
+</body>
+</html>
